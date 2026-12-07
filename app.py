@@ -143,10 +143,52 @@ def attendance():
 def reports():
     rows = Attendance.query.join(User, Attendance.student_id == User.id).order_by(Attendance.attendance_date.desc(), User.name).all()
     return render_template("reports.html", rows=rows)
-
 with app.app_context():
     db.create_all()
-    if not User.query.filter_by(username="admin").first():
+
+    admin_password = os.environ.get("ADMIN_PASSWORD")
+    teacher_password = os.environ.get("TEACHER_PASSWORD")
+    student_password = os.environ.get("STUDENT_PASSWORD")
+
+    if (
+        not User.query.filter_by(username="admin").first()
+        and admin_password
+        and teacher_password
+        and student_password
+    ):
+        db.session.add_all([
+            User(
+                name="System Administrator",
+                username="admin",
+                password=generate_password_hash(admin_password),
+                role="admin"
+            ),
+            User(
+                name="Demo Teacher",
+                username="teacher",
+                password=generate_password_hash(teacher_password),
+                role="teacher"
+            ),
+            User(
+                name="Aarav Student",
+                username="student1",
+                password=generate_password_hash(student_password),
+                role="student"
+            ),
+            User(
+                name="Diya Student",
+                username="student2",
+                password=generate_password_hash(student_password),
+                role="student"
+            ),
+            User(
+                name="Kabir Student",
+                username="student3",
+                password=generate_password_hash(student_password),
+                role="student"
+            )
+        ])
+        db.session.commit()    if not User.query.filter_by(username="admin").first():
         db.session.add_all([
             User(name="System Administrator", username="admin", password=generate_password_hash("Admin@123"), role="admin"),
             User(name="Demo Teacher", username="teacher", password=generate_password_hash("Teacher@123"), role="teacher"),
